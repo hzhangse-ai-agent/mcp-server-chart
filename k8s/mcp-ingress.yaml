@@ -1,0 +1,61 @@
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: vis-chart
+  namespace: higress-system
+  labels:
+    higress.io/domain_vis.mcp.example.com: 'true'
+    higress.io/resource-definer: higress
+  annotations:
+    higress.io/destination: bst-gpt-vis-ssr.bst-agent.svc.cluster.local:3001
+    higress.io/ignore-path-case: 'false'
+spec:
+  ingressClassName: higress
+  rules:
+  - host: vis.mcp.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          resource:
+            apiGroup: networking.higress.io
+            kind: McpBridge
+            name: default
+---
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: mcp-server-chart.internal
+  namespace: higress-system
+  labels:
+    higress.io/biz-type: mcp-server
+    higress.io/domain_mcp.example.com: 'true'
+    higress.io/internal: 'true'
+    higress.io/mcp-server-type: DIRECT_ROUTE
+    higress.io/resource-definer: higress
+  annotations:
+    higress.io/comment: PLEASE DO NOT EDIT DIRECTLY. This resource is managed by Higress.
+    higress.io/destination: mcp-server-chart.bst-agent.svc.cluster.local:1122
+    higress.io/enable-rewrite: 'true'
+    higress.io/mcp-server: 'true'
+    higress.io/mcp-server-enable-path-rewrite: 'true'
+    higress.io/mcp-server-match-rule-domains: mcp.example.com
+    higress.io/mcp-server-match-rule-type: prefix
+    higress.io/mcp-server-match-rule-value: /mcp-servers/chart
+    higress.io/mcp-server-path-rewrite-prefix: /mcp
+    higress.io/resource-description: 'chart mcp '
+    higress.io/rewrite-path: /mcp
+spec:
+  ingressClassName: higress
+  rules:
+  - host: mcp.example.com
+    http:
+      paths:
+      - path: /mcp-servers/chart
+        pathType: Prefix
+        backend:
+          resource:
+            apiGroup: networking.higress.io
+            kind: McpBridge
+            name: default

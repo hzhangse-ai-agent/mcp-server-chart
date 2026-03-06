@@ -1,0 +1,14 @@
+#vis.mcp.example.com
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: domain-vis.mcp.example.com
+  namespace: higress-system
+  labels:
+    higress.io/config-map-type: domain
+    higress.io/resource-definer: higress
+data:
+  domain: vis.mcp.example.com
+  enableHttps: "off"
+---
+

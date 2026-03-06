@@ -1,0 +1,74 @@
+---
+# pvc-local-path.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vis-images-pvc
+  namespace: ${INSTALL_NS} 
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi 
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bst-gpt-vis-ssr
+  name: bst-gpt-vis-ssr
+  namespace: ${INSTALL_NS} 
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bst-gpt-vis-ssr
+  template:
+    metadata:
+      labels:
+        app: bst-gpt-vis-ssr
+    spec:
+      containers:
+      - env:
+        - name: NODE_ENV
+          value: production
+        - name: TZ
+          value: Asia/Shanghai
+        image: sealos.hub:5000/bst-gpt-vis-ssr-service:latest
+        name: bst-gpt-vis-ssr
+        ports:
+        - containerPort: 3001
+          protocol: TCP
+        volumeMounts:
+        - mountPath: /app/public/images
+          name: images-volume
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      volumes:
+      - name: images-volume
+        persistentVolumeClaim:
+          claimName: vis-images-pvc
+
+        
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: bst-gpt-vis-ssr
+  namespace: ${INSTALL_NS} 
+spec:
+  ports:
+  - name: vis-port
+    port: 3001
+    protocol: TCP
+    targetPort: 3001
+  selector:
+    app: bst-gpt-vis-ssr
+  sessionAffinity: None
+  type: LoadBalancer
+

@@ -1,0 +1,61 @@
+#mcp-server-chart.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server-chart
+  labels:
+    app: mcp-server-chart
+  namespace: ${INSTALL_NS}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-server-chart
+  template:
+    metadata:
+      labels:
+        app: mcp-server-chart
+    spec:
+      containers:
+      - name: mcp-server-chart
+        image: sealos.hub:5000/bst-mcp-server-chart-streamable:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 1122
+        env:
+        - name: VIS_REQUEST_SERVER
+          value: http://vis.mcp.example.com/render
+        - name: SERVICE_ID
+          value: bst-mcp-chart
+        - name: DISABLED_TOOLS
+          value: "generate_district_map,generate_fishbone_diagram,generate_funnel_chart,generate_liquid_chart,generate_mind_map,generate_network_graph,generate_organization_chart,generate_path_map,generate_pin_map,generate_sankey_chart,generate_treemap_chart,generate_word_cloud_chart"
+        - name: NODE_ENV
+          value: production
+        - name: TZ
+          value: Asia/Shanghai
+        - name: HOST
+          value: 0.0.0.0
+        # command:
+        #   - "mcp-server-chart"
+        #   - "--transport"
+        #   - "streamable"
+        #   - "--port"
+        #   - "1122" 
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-server-chart
+  namespace: bst-agent
+spec:
+  ports:
+  - name: sse-port
+    port: 1122
+    protocol: TCP
+    targetPort: 1122
+  selector:
+    app: mcp-server-chart
+  sessionAffinity: None
+  type: ClusterIP
